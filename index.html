@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100 Days: Island of Survival - Project Work</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-jungle: #051405;
+            --jungle-dark: #0a1f0a;
+            --jungle-green: #1a3a1a;
+            --jungle-mid: #2d5a2d;
+            --moss: #3a5f3a;
+            --leaf-light: #4a7c4a;
+            --sand: #d4c4a8;
+            --sand-light: #e8dcc8;
+            --blood: #8b2635;
+            --blood-dark: #5c1a23;
+            --gold: #c9a961;
+            --gold-light: #e0c080;
+            --fog: rgba(42, 63, 42, 0.8);
+            --mist: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--deep-jungle);
+            color: #e0e0e0;
+            overflow-x: hidden;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        /* Page Styles */
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 40px auto;
+            background: linear-gradient(135deg, var(--jungle-dark) 0%, var(--deep-jungle) 50%, var(--jungle-green) 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.9), inset 0 0 100px rgba(0,0,0,0.5);
+            page-break-after: always;
+            page-break-inside: avoid;
+            print-color-adjust: exact !important;
+            -webkit-print-color-adjust: exact !important;
+        }
+
+        /* Bark Texture */
+        .page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(0,0,0,.1) 50px, rgba(0,0,0,.1) 51px),
+                repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(0,0,0,.1) 50px, rgba(0,0,0,.1) 51px),
+                url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+            opacity: 0.6;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        /* Corner Leaves */
+        .leaf-corner {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .leaf-tl { top: -20px; left: -20px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M10,10 Q50,5 90,10 Q95,50 90,90 Q50,95 10,90 Q5,50 10,10' fill='%232d5a2d' opacity='0.8'/%3E%3Cpath d='M10,10 Q30,40 10,90 M10,10 Q40,30 90,10' stroke='%231a3a1a' stroke-width='2' fill='none'/%3E%3C/svg%3E"); transform: rotate(-45deg); }
+        .leaf-tr { top: -20px; right: -20px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M90,10 Q50,5 10,10 Q5,50 10,90 Q50,95 90,90 Q95,50 90,10' fill='%232d5a2d' opacity='0.8'/%3E%3C/svg%3E"); transform: rotate(45deg); }
+        .leaf-bl { bottom: -20px; left: -20px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M10,90 Q50,95 90,90 Q95,50 90,10 Q50,5 10,10 Q5,50 10,90' fill='%232d5a2d' opacity='0.8'/%3E%3C/svg%3E"); transform: rotate(-135deg); }
+        .leaf-br { bottom: -20px; right: -20px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M90,90 Q50,95 10,90 Q5,50 10,10 Q50,5 90,10 Q95,50 90,90' fill='%232d5a2d' opacity='0.8'/%3E%3C/svg%3E"); transform: rotate(135deg); }
+
+        /* Vines */
+        .vine {
+            position: absolute;
+            width: 30px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 20px,
+                rgba(45, 90, 45, 0.6) 20px,
+                rgba(45, 90, 45, 0.6) 25px
+            );
+            opacity: 0.5;
+            z-index: 2;
+        }
+
+        .vine-left { left: 40px; top: 0; transform: rotate(2deg); }
+        .vine-right { right: 40px; top: 0; transform: rotate(-2deg); }
+
+        /* Page 1: Cover */
+        .cover-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+            padding: 60px;
+            text-align: center;
+            background: radial-gradient(circle at center, transparent 0%, rgba(5, 20, 5, 0.4) 100%);
+        }
+
+        .canopy-silhouette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 35%;
+            background: linear-gradient(to bottom, #000 0%, transparent 100%);
+            clip-path: polygon(0% 0%, 10% 60%, 25% 40%, 40% 70%, 55% 30%, 70% 60%, 85% 20%, 100% 50%, 100% 0%);
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        .jungle-floor {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 25%;
+            background: linear-gradient(to top, #000 0%, transparent 100%);
+            clip-path: polygon(0% 100%, 0% 60%, 20% 80%, 35% 50%, 50% 75%, 65% 45%, 80% 70%, 100% 40%, 100% 100%);
+            opacity: 0.7;
+            z-index: 1;
+        }
+
+        .sunset {
+            position: absolute;
+            top: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(201,169,97,0.6) 0%, rgba(139,38,53,0.3) 40%, transparent 70%);
+            filter: blur(60px);
+            z-index: 0;
+        }
+
+        h1.main-title {
+            font-family: 'Cinzel', serif;
+            font-size: 68px;
+            font-weight: 900;
+            color: var(--sand);
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            margin-bottom: 15px;
+            text-shadow: 
+                0 4px 20px rgba(0,0,0,0.9),
+                0 0 40px rgba(201,169,97,0.3),
+                2px 2px 0px rgba(139,38,53,0.2);
+            position: relative;
+            line-height: 1.1;
+            z-index: 10;
+        }
+
+        h1.main-title::after {
+            content: '100';
+            position: absolute;
+            top: -50px;
+            right: -80px;
+            font-size: 140px;
+            color: rgba(201,169,97,0.08);
+            font-weight: 900;
+            z-index: -1;
+            text-shadow: none;
+        }
+
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            color: var(--gold-light);
+            font-style: italic;
+            margin-bottom: 60px;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .subtitle::before,
+        .subtitle::after {
+            content: '🌿';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            opacity: 0.6;
+            font-style: normal;
+        }
+
+        .subtitle::before { left: -40px; }
+        .subtitle::after { right: -40px; }
+
+        .work-label {
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            color: rgba(212,196,168,0.9);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 50px;
+            padding: 12px 35px;
+            border: 2px solid rgba(201,169,97,0.4);
+            background: rgba(10, 31, 10, 0.6);
+            backdrop-filter: blur(5px);
+            position: relative;
+            z-index: 10;
+        }
+
+        .work-label::before,
+        .work-label::after {
+            content: '❧';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--blood);
+            font-size: 18px;
+        }
+
+        .work-label::before { left: 10px; }
+        .work-label::after { right: 10px; }
+
+        .authors-section {
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            z-index: 10;
+            background: rgba(5, 20, 5, 0.4);
+            padding: 30px;
+            border: 1px solid rgba(201,169,97,0.2);
+            border-radius: 5px;
+        }
+
+        .author-input {
+            background: rgba(5, 20, 5, 0.3);
+            border: none;
+            border-bottom: 2px solid var(--gold);
+            color: var(--sand-light);
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            text-align: center;
+            padding: 15px;
+            width: 100%;
+            margin-bottom: 25px;
+            outline: none;
+            opacity: 0.85;
+        }
+
+        .author-input:focus {
+            border-bottom-color: var(--blood);
+            background: rgba(201,169,97,0.1);
+            opacity: 1;
+        }
+
+        .author-input::placeholder {
+            color: rgba(212,196,168,0.4);
+            font-style: italic;
+        }
+
+        .decorative-line {
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 30px auto;
+            position: relative;
+        }
+
+        .decorative-line::before {
+            content: '♦';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--blood);
+            background: var(--jungle-dark);
+            padding: 0 10px;
+            font-size: 12px;
+        }
+
+        /* Page 2: Heroes */
+        .heroes-page {
+            padding: 50px;
+            position: relative;
+        }
+
+        .page-title {
+            font-family: 'Cinzel', serif;
+            font-size: 40px;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            position: relative;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+
+        .page-title::before,
+        .page-title::after {
+            content: '❦';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--blood);
+            font-size: 28px;
+            opacity: 0.8;
+        }
+
+        .page-title::before { left: 60px; }
+        .page-title::after { right: 60px; }
+
+        .heroes-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, rgba(26,58,26,0.8) 0%, rgba(10,31,10,0.95) 100%);
+            border: 2px solid rgba(201,169,97,0.3);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.5),
+                inset 0 0 20px rgba(0,0,0,0.3),
+                0 0 0 1px rgba(45, 90, 45, 0.5);
+            border-radius: 3px;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(201,169,97,0.1) 0%, transparent 70%);
+            opacity: 0;
+        }
+
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 40px;
+            height: 40px;
+            background: var(--jungle-mid);
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+            opacity: 0.6;
+        }
+
+        .hero-image-placeholder {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #1a3a1a 0%, #0f1f0f 100%);
+            border: 2px solid rgba(201,169,97,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .hero-image-placeholder::after {
+            content: 'Actor Photo';
+            font-family: 'Inter', sans-serif;
+            color: rgba(212,196,168,0.4);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            z-index: 2;
+        }
+
+        .hero-image-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='50' height='50' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,25 Q25,0 50,25' stroke='%232d5a2d' stroke-width='1' fill='none' opacity='0.3'/%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .hero-name {
+            font-family: 'Cinzel', serif;
+            font-size: 22px;
+            color: var(--sand-light);
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(201,169,97,0.3);
+            padding-bottom: 8px;
+        }
+
+        .hero-actor {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px;
+            color: var(--gold);
+            font-style: italic;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .hero-role {
+            font-size: 13px;
+            color: rgba(224,224,224,0.85);
+            line-height: 1.7;
+            border-left: 4px solid var(--blood);
+            padding-left: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 12px 12px 12px 20px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 11px;
+            color: var(--gold);
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(5, 20, 5, 0.6);
+            padding: 6px 10px;
+            border-radius: 3px;
+            border: 1px solid rgba(201,169,97,0.3);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .moss-decoration {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to top, rgba(45, 90, 45, 0.4), transparent);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Page 3: Story */
+        .story-page {
+            padding: 50px;
+            position: relative;
+        }
+
+        .story-content {
+            margin-bottom: 35px;
+            text-align: justify;
+            line-height: 2;
+            font-size: 14px;
+            position: relative;
+            z-index: 10;
+            color: rgba(240, 240, 240, 0.95);
+            column-count: 2;
+            column-gap: 40px;
+        }
+
+        .story-intro {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--gold-light);
+            margin-bottom: 30px;
+            line-height: 1.8;
+            font-style: italic;
+            column-span: all;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(90deg, transparent, rgba(139,38,53,0.15), transparent);
+            border-top: 2px solid var(--blood);
+            border-bottom: 2px solid var(--blood);
+            position: relative;
+        }
+
+        .story-intro::before,
+        .story-intro::after {
+            content: '"';
+            position: absolute;
+            font-size: 60px;
+            color: var(--blood);
+            opacity: 0.3;
+            line-height: 1;
+        }
+
+        .story-intro::before { top: -10px; left: 20px; }
+        .story-intro::after { bottom: -30px; right: 20px; }
+
+        .story-content p {
+            margin-bottom: 18px;
+            text-indent: 20px;
+        }
+
+        .story-content strong {
+            color: var(--gold);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .day-counter {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-family: 'Cinzel', serif;
+            font-size: 52px;
+            color: rgba(139,38,53,0.25);
+            font-weight: 900;
+            z-index: 0;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(139,38,53,0.2);
+        }
+
+        /* Page 4: Gameplay & Credits */
+        .gameplay-page {
+            padding: 50px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 297mm;
+        }
+
+        .trailer-section {
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .trailer-title {
+            font-family: 'Cinzel', serif;
+            font-size: 26px;
+            color: var(--sand);
+            text-align: center;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .trailer-title::after {
+            content: '';
+            display: block;
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 15px auto 0;
+        }
+
+        .trailer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .trailer-shot {
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #1a3a1a 0%, #051405 100%);
+            border: 2px solid rgba(201,169,97,0.3);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border-radius: 3px;
+        }
+
+        .trailer-shot::before {
+            content: attr(data-scene);
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            font-size: 10px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(5, 20, 5, 0.9);
+            padding: 4px 10px;
+            border-radius: 2px;
+            border: 1px solid rgba(201,169,97,0.3);
+            z-index: 3;
+        }
+
+        .trailer-shot::after {
+            content: '▶';
+            font-size: 28px;
+            color: rgba(201,169,97,0.4);
+            z-index: 2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+
+        .trailer-shot .grain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.1'/%3E%3C/svg%3E");
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .gameplay-section {
+            background: linear-gradient(135deg, rgba(10,31,10,0.8) 0%, rgba(5,20,5,0.9) 100%);
+            padding: 30px;
+            border: 2px solid rgba(201,169,97,0.25);
+            position: relative;
+            z-index: 10;
+            border-radius: 5px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+        }
+
+        .gameplay-section::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 1px solid rgba(201,169,97,0.1);
+            pointer-events: none;
+            border-radius: 3px;
+        }
+
+        .gameplay-title {
+            font-family: 'Cinzel', serif;
+            font-size: 24px;
+            color: var(--gold);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            letter-spacing: 2px;
+        }
+
+        .gameplay-title::before {
+            content: '⚔';
+            font-size: 32px;
+            color: var(--blood);
+            text-shadow: 0 0 10px rgba(139,38,53,0.5);
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            list-style: none;
+        }
+
+        .features-list li {
+            padding-left: 28px;
+            position: relative;
+            font-size: 13.5px;
+            line-height: 1.7;
+            color: rgba(240, 240, 240, 0.9);
+        }
+
+        .features-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--blood);
+            font-weight: bold;
+            font-size: 18px;
+            line-height: 1.4;
+        }
+
+        .features-list li strong {
+            color: var(--gold-light);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Credits Section */
+        .credits-section {
+            background: linear-gradient(135deg, rgba(10,31,10,0.6) 0%, rgba(5,20,5,0.8) 100%);
+            padding: 35px;
+            border: 2px solid rgba(201,169,97,0.3);
+            position: relative;
+            z-index: 10;
+            border-radius: 5px;
+            margin-top: auto;
+        }
+
+        .credits-title {
+            font-family: 'Cinzel', serif;
+            font-size: 28px;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            position: relative;
+        }
+
+        .credits-title::after {
+            content: '';
+            display: block;
+            width: 150px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--blood), transparent);
+            margin: 15px auto 0;
+        }
+
+        .credits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .credit-item {
+            display: flex;
+            align-items: baseline;
+            border-bottom: 1px solid rgba(201,169,97,0.2);
+            padding-bottom: 10px;
+        }
+
+        .credit-role {
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 140px;
+            font-weight: 600;
+        }
+
+        .credit-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(201,169,97,0.3);
+            color: var(--sand-light);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            padding: 5px 10px;
+            outline: none;
+            margin-left: 10px;
+            opacity: 0.9;
+        }
+
+        .credit-input:focus {
+            border-bottom-color: var(--gold);
+            opacity: 1;
+        }
+
+        .credit-input::placeholder {
+            color: rgba(212,196,168,0.3);
+        }
+
+        .fern-decoration {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 100px;
+            height: 100px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50,100 Q30,70 20,40 Q40,60 50,100 M50,100 Q70,70 80,40 Q60,60 50,100 M50,100 Q50,50 50,20' stroke='%232d5a2d' stroke-width='2' fill='none' opacity='0.4'/%3E%3Ccircle cx='50' cy='20' r='3' fill='%23c9a961' opacity='0.6'/%3E%3C/svg%3E");
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Print Button */
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--blood) 100%);
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.6), 0 0 0 2px rgba(201,169,97,0.3);
+            z-index: 1000;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .print-btn::before {
+            content: '🖨 ';
+        }
+
+        /* Print Styles - FIXED FOR EXACT COLOR MATCHING */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+
+            body {
+                background: var(--deep-jungle) !important;
+                margin: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                overflow: hidden !important;
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+                background: linear-gradient(135deg, var(--jungle-dark) 0%, var(--deep-jungle) 50%, var(--jungle-green) 100%) !important;
+            }
+
+            /* Ensure all backgrounds print */
+            .page::before,
+            .sunset,
+            .canopy-silhouette,
+            .jungle-floor,
+            .leaf-corner,
+            .vine,
+            .moss-decoration,
+            .fern-decoration,
+            .trailer-shot .grain {
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+                opacity: 1 !important;
+                display: block !important;
+                visibility: visible !important;
+            }
+
+            /* Keep text colors as on screen - DO NOT FORCE TO BLACK */
+            .story-content p,
+            .hero-role,
+            .features-list li,
+            .credit-item,
+            .author-input,
+            .credit-input {
+                color: rgba(240, 240, 240, 0.95) !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* Keep gold/sand colors */
+            .page-title, .trailer-title, .credits-title, .gameplay-title {
+                color: var(--gold) !important;
+                print-color-adjust: exact !important;
+            }
+
+            .hero-name {
+                color: var(--sand-light) !important;
+            }
+
+            .subtitle {
+                color: var(--gold-light) !important;
+            }
+
+            h1.main-title {
+                color: var(--sand) !important;
+            }
+
+            .work-label {
+                color: rgba(212,196,168,0.9) !important;
+                background: rgba(10, 31, 10, 0.6) !important;
+                border: 2px solid rgba(201,169,97,0.4) !important;
+            }
+
+            .print-btn {
+                display: none !important;
+            }
+
+            /* Preserve card backgrounds */
+            .hero-card,
+            .gameplay-section,
+            .trailer-shot,
+            .story-intro,
+            .credits-section {
+                print-color-adjust: exact !important;
+                -webkit-print-color-adjust: exact !important;
+                break-inside: avoid !important;
+                background: inherit !important;
+            }
+
+            .author-input {
+                border-bottom: 2px solid var(--gold) !important;
+                background: rgba(5, 20, 5, 0.3) !important;
+            }
+
+            .credit-input {
+                border-bottom: 1px solid rgba(201,169,97,0.3) !important;
+                color: var(--sand-light) !important;
+            }
+        }
+
+        @media screen and (max-width: 900px) {
+            .page {
+                width: 100%;
+                margin: 20px auto;
+            }
+            
+            .heroes-grid,
+            .credits-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .story-content,
+            .features-list {
+                columns: 1;
+                display: block;
+            }
+
+            h1.main-title {
+                font-size: 48px;
+            }
+
+            .subtitle {
+                font-size: 20px;
+            }
+
+            .gameplay-page {
+                height: auto;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Print Button -->
+    <button class="print-btn" onclick="window.print()">Print Project</button>
+
+    <!-- PAGE 1: Cover -->
+    <div class="page cover-page">
+        <div class="sunset"></div>
+        <div class="canopy-silhouette"></div>
+        <div class="jungle-floor"></div>
+        
+        <div class="leaf-corner leaf-tl"></div>
+        <div class="leaf-corner leaf-tr"></div>
+        <div class="leaf-corner leaf-bl"></div>
+        <div class="leaf-corner leaf-br"></div>
+        
+        <div class="vine vine-left"></div>
+        <div class="vine vine-right"></div>
+        
+        <div class="cover-content">
+            <div class="work-label">Game Design Project</div>
+            
+            <h1 class="main-title">Island<br>of Survival</h1>
+            <div class="subtitle">100 Days of Nightmare</div>
+            
+            <div class="decorative-line"></div>
+            
+            <div class="authors-section">
+                <input type="text" class="author-input" placeholder="First Author Name..." value="">
+                <input type="text" class="author-input" placeholder="Second Author Name..." value="">
+            </div>
+            
+            <div style="margin-top: 50px; font-size: 13px; color: rgba(212,196,168,0.7); letter-spacing: 3px; font-family: 'Cinzel', serif; z-index: 10; position: relative;">
+                GAME DESIGN PROJECT • 2026
+            </div>
+        </div>
+        
+        <div class="fern-decoration"></div>
+    </div>
+
+    <!-- PAGE 2: Heroes -->
+    <div class="page heroes-page">
+        <div class="day-counter">DAY 0</div>
+        
+        <div class="leaf-corner leaf-tl" style="opacity: 0.3;"></div>
+        <div class="leaf-corner leaf-tr" style="opacity: 0.3;"></div>
+        <div class="vine vine-left" style="opacity: 0.3;"></div>
+        <div class="vine vine-right" style="opacity: 0.3;"></div>
+        
+        <h2 class="page-title">The Survivors</h2>
+        
+        <div class="heroes-grid">
+            <!-- Hero 1 -->
+            <div class="hero-card">
+                <div class="hero-image-placeholder" style="background-image: url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, var(--blood) 0%, var(--blood-dark) 100%); color: white; padding: 6px 12px; font-size: 11px; font-weight: bold; letter-spacing: 1px; border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); z-index: 4;">LEADER</div>
+                </div>
+                <div class="hero-name">Mark Dublet</div>
+                <div class="hero-actor">Tom Hardy</div>
+                <div class="hero-role">Former marine suffering from PTSD. The only one who knows how to handle weapons. His harsh methods spark controversy within the group.</div>
+                <div class="hero-stats">
+                    <span class="stat">⚔ Combat 95%</span>
+                    <span class="stat">🧭 Survival 80%</span>
+                    <span class="stat">👥 Leadership 60%</span>
+                </div>
+            </div>
+
+            <!-- Hero 2 -->
+            <div class="hero-card">
+                <div class="hero-image-placeholder" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, var(--gold) 0%, #a08040 100%); color: var(--deep-jungle); padding: 6px 12px; font-size: 11px; font-weight: bold; letter-spacing: 1px; border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); z-index: 4;">MEDIC</div>
+                </div>
+                <div class="hero-name">Sarah Chen</div>
+                <div class="hero-actor">Florence Pugh</div>
+                <div class="hero-role">Trauma surgeon. Knows nature better than anyone. Her knowledge of poisonous plants and medicinal herbs saves the team from death.</div>
+                <div class="hero-stats">
+                    <span class="stat">⚕ Medicine 100%</span>
+                    <span class="stat">🌿 Nature 90%</span>
+                    <span class="stat">🔬 Intellect 85%</span>
+                </div>
+            </div>
+
+            <!-- Hero 3 -->
+            <div class="hero-card">
+                <div class="hero-image-placeholder" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, var(--jungle-mid) 0%, var(--jungle-green) 100%); color: white; padding: 6px 12px; font-size: 11px; font-weight: bold; letter-spacing: 1px; border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); z-index: 4;">ENGINEER</div>
+                </div>
+                <div class="hero-name">James "Jimmy" Costa</div>
+                <div class="hero-actor">Oscar Isaac</div>
+                <div class="hero-role">Construction engineer. Can build shelter from anything. His humor is the only thing keeping the team's morale up.</div>
+                <div class="hero-stats">
+                    <span class="stat">🔧 Repair 95%</span>
+                    <span class="stat">🏗 Building 90%</span>
+                    <span class="stat">😄 Charisma 80%</span>
+                </div>
+            </div>
+
+            <!-- Hero 4 -->
+            <div class="hero-card">
+                <div class="hero-image-placeholder" style="background-image: url('https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=300&fit=crop'); background-size: cover; background-position: center;">
+                    <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, var(--blood) 0%, #4a1520 100%); color: white; padding: 6px 12px; font-size: 11px; font-weight: bold; letter-spacing: 1px; border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.4); z-index: 4;">SCOUT</div>
+                </div>
+                <div class="hero-name">Elena Volkova</div>
+                <div class="hero-actor">Ana de Armas</div>
+                <div class="hero-role">Ex-intelligence operative. Master of stealth and sabotage. Knows how to hunt and track game. Hides a dark secret about her past.</div>
+                <div class="hero-stats">
+                    <span class="stat">👁 Stealth 100%</span>
+                    <span class="stat">🏃 Agility 95%</span>
+                    <span class="stat">🔪 Hunting 85%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="moss-decoration"></div>
+        <div class="fern-decoration" style="transform: scaleX(-1); left: 30px; right: auto;"></div>
+    </div>
+
+    <!-- PAGE 3: Story/Chronicles -->
+    <div class="page story-page">
+        <div class="day-counter">DAY 1-100</div>
+        
+        <div class="leaf-corner leaf-tl" style="opacity: 0.25;"></div>
+        <div class="leaf-corner leaf-br" style="opacity: 0.25;"></div>
+        <div class="vine vine-left" style="opacity: 0.3;"></div>
+        
+        <h2 class="page-title">Survival Chronicles</h2>
+        
+        <div class="story-content">
+            <div class="story-intro">
+                When the plane broke apart over the ocean, we thought we had survived the worst. 
+                How wrong we were...
+            </div>
+            
+            <p>
+                Four strangers find themselves on the shore of an unknown island in the Pacific Ocean. 
+                No communication, no signs of civilization—just dense jungle, alien sounds, and the feeling 
+                that someone is watching them from the shadows.
+            </p>
+            
+            <p>
+                <strong>First 10 Days:</strong> Searching for other survivors and building a camp. The heroes get to know each other, 
+                reveal their secrets, and learn to trust. But at night, strange screams echo from the jungle. 
+                Something large moves in the darkness.
+            </p>
+            
+            <p>
+                <strong>Day 25:</strong> The appearance of the first boss—<em style="color: var(--blood); font-style: normal; font-weight: 600;">The Jungle King</em>, 
+                a mutated tiger the size of a bear. A territorial battle ensues. After victory, the team finds strange artifacts 
+                indicating the island was once a laboratory.
+            </p>
+            
+            <p>
+                <strong>Day 50:</strong> Discovery of an abandoned bunker. 
+                The shocking truth: the island is a testing ground for biological weapons. 
+                The "monsters" are not accidents, but the result of failed experiments. The heroes find a partially working radio, 
+                but repairs require rare components scattered across dangerous zones.
+            </p>
+            
+            <p>
+                <strong>Day 75:</strong> A death typhoon destroys the camp. 
+                The team is forced to relocate to caves inhabited by <em style="color: var(--blood); font-style: normal; font-weight: 600;">The Shadow Colony</em>—photophobic mutants. 
+                Psychological warfare begins: heroes start experiencing hallucinations, doubting the reality of what is happening.
+            </p>
+            
+            <p>
+                <strong>Day 100:</strong> The final battle. The distress signal is finally sent, but to escape, 
+                they must face <em style="color: var(--blood); font-style: normal; font-weight: 600;">The Island Keeper</em>—a creature controlling the entire ecosystem. 
+                The survivors must combine all their skills to achieve victory and leave this nightmare behind.
+            </p>
+        </div>
+        
+        <div class="moss-decoration" style="height: 80px;"></div>
+        <div class="fern-decoration"></div>
+    </div>
+
+    <!-- PAGE 4: Gameplay & Credits -->
+    <div class="page gameplay-page">
+        <div class="leaf-corner leaf-tr" style="opacity: 0.2;"></div>
+        <div class="leaf-corner leaf-bl" style="opacity: 0.2;"></div>
+        
+        <!-- Key Moments Section -->
+       <div class="trailer-section">
+    <div class="trailer-title">Key Moments</div>
+
+    <div class="trailer-grid">
+        <div class="trailer-shot" data-scene="Crash">
+            <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=400&h=225&fit=crop" alt="Crash" style="width:100%; height:100%; object-fit:cover;">
+            <div class="grain"></div>
+        </div>
+
+        <div class="trailer-shot" data-scene="First Night">
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400&h=225&fit=crop" alt="First Night" style="width:100%; height:100%; object-fit:cover;">
+            <div class="grain"></div>
+        </div>
+
+        <div class="trailer-shot" data-scene="Boss: Tiger">
+            <img src="https://images.unsplash.com/photo-1500964757637-c85e8a162699?w=400&h=225&fit=crop" alt="Boss Tiger" style="width:100%; height:100%; object-fit:cover;">
+            <div class="grain"></div>
+        </div>
+
+        <div class="trailer-shot" data-scene="Bunker">
+            <img src="https://images.unsplash.com/photo-1516934024742-b461fba47600?w=400&h=225&fit=crop" alt="Bunker" style="width:100%; height:100%; object-fit:cover;">
+            <div class="grain"></div>
+        </div>
+
+        <div class="trailer-shot" data-scene="Caves">
+            <img src="https://4kwallpapers.com/images/wallpapers/full-moon-cave-steps-path-tunnel-landscape-stairs-5k-3840x2160-3298.jpg" alt="Caves" style="width:100%; height:100%; object-fit:cover;">
+            <div class="grain"></div>
+        </div>
+
+        <div class="trailer-shot" data-scene="Final">
+            <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=400&h=225&fit=crop" alt="Final" style="width:100%; height:100%; object-fit:cover;">
+            <div class="grain"></div>
+        </div>
+    </div>
+</div>
+
+
+        <!-- Gameplay Mechanics -->
+        <div class="gameplay-section">
+            <div class="gameplay-title">Gameplay Mechanics</div>
+            <ul class="features-list">
+                <li>
+                    <strong>Trust System</strong>
+                    Relationships between heroes affect the efficiency of team actions and unlock unique dialogues throughout the 100 days.
+                </li>
+                <li>
+                    <strong>Day/Night Cycle</strong>
+                    Daytime—exploration and resource gathering, nighttime—defending the camp from waves of mutated creatures.
+                </li>
+                <li>
+                    <strong>Survival Crafting</strong>
+                    Combining found items to create weapons, tools, and medicines from rare jungle plants.
+                </li>
+                <li>
+                    <strong>Mental Health</strong>
+                    Horror and isolation reduce sanity, opening new dialogue options, hallucinations, and risky decisions.
+                </li>
+                <li>
+                    <strong>Branching Narrative</strong>
+                    Choices at key moments determine who survives until day 100 and which ending is unlocked.
+                </li>
+                <li>
+                    <strong>Challenge Bosses</strong>
+                    Unique tactics against each monster, requiring cooperation and use of terrain features.
+                </li>
+            </ul>
+        </div>
+
+        <!-- Team Contributions Section -->
+        <div class="credits-section">
+            <div class="credits-title">Team Contributions</div>
+            <div class="credits-grid">
+                <div class="credit-item">
+                    <span class="credit-role">Game Designer:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+                <div class="credit-item">
+                    <span class="credit-role">Narrative Writer:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+                <div class="credit-item">
+                    <span class="credit-role">Art Director:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+                <div class="credit-item">
+                    <span class="credit-role">Level Designer:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+                <div class="credit-item">
+                    <span class="credit-role">Character Artist:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+                <div class="credit-item">
+                    <span class="credit-role">Sound Designer:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+                <div class="credit-item">
+                    <span class="credit-role">Research:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+                <div class="credit-item">
+                    <span class="credit-role">Presentation:</span>
+                    <input type="text" class="credit-input" placeholder="Name...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-save to localStorage (без анимаций)
+        document.querySelectorAll('.author-input, .credit-input').forEach((input, index) => {
+            const key = input.classList.contains('credit-input') ? `credit_${index}` : `author_${index}`;
+            
+            input.addEventListener('input', (e) => {
+                localStorage.setItem(key, e.target.value);
+            });
+            
+            // Load saved
+            const saved = localStorage.getItem(key);
+            if (saved) input.value = saved;
+        });
+    </script>
+</body>
+</html>
